@@ -1,4 +1,5 @@
 import json
+import os
 from datetime import datetime
 import joblib
 import matplotlib.pyplot as plt
@@ -177,6 +178,7 @@ def main():
     print("Starting Titanic Survival Prediction Model Training")
     print("=" * 60)
 
+    os.makedirs("models", exist_ok=True)
     df = load_and_explore_data()
     processed_data = preprocess_data(df)
     model_data, label_encoders = encode_features(processed_data)

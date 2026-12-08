@@ -15,14 +15,27 @@ A Python training script that cleans the Titanic passenger data, engineers featu
 5. **Evaluation:** accuracy, classification report, confusion matrix and feature-importance plot
 6. **Export:** model, encoders and metadata, saved to `models/`
 
+## Results
+**Test accuracy: 81.6%** (179 held-out passengers, stratified split)
+
+| Class | Precision | Recall | F1 |
+|---|---|---|---|
+| Did not survive | 0.83 | 0.88 | 0.85 |
+| Survived | 0.79 | 0.71 | 0.75 |
+
+Sex, fare, title and age are the most important features. The engineered `Title` feature ranks third.
+
+<p>
+  <img src="models/feature_importance.png" width="58%" alt="Feature importance">
+  <img src="models/confusion_matrix.png" width="38%" alt="Confusion matrix">
+</p>
+
 ## How to run
 ```bash
 pip install -r requirements.txt
-mkdir -p data models
-# Download train.csv from Kaggle "Titanic - Machine Learning from Disaster"
-# and save it as data/titanic.csv
 python train_model.py
 ```
+The dataset (Kaggle "Titanic - Machine Learning from Disaster", `train.csv`, 891 passengers) is included at `data/titanic.csv`.
 
 ## Output (`models/`)
 | File | Purpose |
