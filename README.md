@@ -1,14 +1,39 @@
-# Titanic ML Training Pipeline
+# Titanic Survival — ML Training Pipeline
 
-Containerized machine learning training environment for predicting passenger survival on the Titanic using a Random Forest classifier.
+A Python training script that cleans the Titanic passenger data, engineers features, trains a Random Forest classifier and exports everything the [Titanic Survival API](https://github.com/endihoti/titanic-survival-api) needs to serve predictions.
 
-## Project Structure
-- `train_model.py`: Data cleaning, feature engineering, model training, and artifact export.
-- `Dockerfile`: JupyterLab and Python 3.11 environment setup.
-- `data/`: Input dataset (`titanic.csv`).
-- `models/`: Generated model artifacts (`.joblib`), metrics (`model_metadata.json`), and evaluation plots.
+**This repo trains the model → [titanic-survival-api](https://github.com/endihoti/titanic-survival-api) serves it.**
 
-## Usage
+## Pipeline
+1. **Cleaning:** fill missing `Age` and `Fare` with the median and missing `Embarked` with the most common port
+2. **Feature engineering:**
+   - `FamilySize` and `IsAlone`, from siblings/spouses and parents/children aboard
+   - `Title`, extracted from the passenger's name (Mr, Mrs, Miss, Master, Other)
+   - `AgeGroup` (Child → Senior) and `FareGroup` (fare quartiles)
+3. **Encoding:** label-encode the categorical columns and save the encoders, so the API applies the exact same mapping
+4. **Training:** Random Forest (`n_estimators=100`, `max_depth=10`) on a stratified 80/20 train/test split
+5. **Evaluation:** accuracy, classification report, confusion matrix and feature-importance plot
+6. **Export:** model, encoders and metadata, saved to `models/`
+
+## How to run
 ```bash
-docker build -t titanic-training .
-docker run --rm -v "$(pwd):/home/jovyan/work" titanic-training python train_model.py
+pip install -r requirements.txt
+mkdir -p data models
+# Download train.csv from Kaggle "Titanic - Machine Learning from Disaster"
+# and save it as data/titanic.csv
+python train_model.py
+```
+
+## Output (`models/`)
+| File | Purpose |
+|---|---|
+| `titanic_model.joblib` | Trained Random Forest |
+| `label_encoders.joblib` | Encoders for the categorical features |
+| `model_metadata.json` | Feature names, accuracy, training date, preprocessing info |
+| `sample_input.json` | Example passenger for testing the API |
+| `feature_importance.png`, `confusion_matrix.png` | Evaluation plots |
+
+Copy the `models/` folder into `titanic-survival-api` to serve the model.
+
+## Tools
+Python, pandas, NumPy, scikit-learn, matplotlib, seaborn, joblib
